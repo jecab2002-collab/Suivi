@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Suivi Pratique">
+    <meta name="format-detection" content="telephone=no">
+    <title>Suivi de la Pratique</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & PALETTE HARMONISÉE (100% AUTONOME / SAFARI iOS & MAC)
+           ===================================================================== */
+        :root {
+            --bg-page: #FAF9F6;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F5F2EB;
+            --bg-subtle-hover: #EDE8DC;
+            --border-light: #E6E0D3;
+            --border-strong: #D4CBB8;
+
+            --text-main: #1F2421;
+            --text-muted: #5C645E;
+            --text-soft: #858D87;
+
+            --gold: #A87E32;
+            --gold-dark: #876322;
+            --gold-bg: #FBF7EE;
+            --gold-border: #E5D3A8;
+
+            --jade: #1F6F54;
+            --jade-bg: #EFF8F4;
+            --jade-border: #B8DFD0;
+
+            --crimson: #C82828;
+            --crimson-fill: rgba(200, 40, 40, 0.16);
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.04);
+            --shadow-md: 0 8px 24px rgba(31, 36, 33, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+            touch-action: manipulation;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =====================================================================
+           EN-TÊTE & NAVIGATION
+           ===================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px max(16px, env(safe-area-inset-right, 16px)) 12px max(16px, env(safe-area-inset-left, 16px));
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-emblem {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--gold-bg);
+            border: 1px solid var(--gold-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--bg-subtle);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-tab.active {
+            background: var(--bg-card);
+            color: var(--gold-dark);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        /* =====================================================================
+           CONTENEUR PRINCIPAL & CARTES
+           ===================================================================== */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px max(14px, env(safe-area-inset-right, 14px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 14px));
+        }
+
+        @media (min-width: 768px) {
+            .main-container {
+                padding: 24px max(28px, env(safe-area-inset-right, 28px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(28px, env(safe-area-inset-left, 28px));
+            }
+        }
+
+        .stack-lg {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                padding: 24px;
+            }
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .section-kicker {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gold);
+            margin-bottom: 2px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .badge-gold {
+            background: var(--gold-bg);
+            color: var(--gold-dark);
+            border: 1px solid var(--gold-border);
+        }
+
+        .badge-jade {
+            background: var(--jade-bg);
+            color: var(--jade);
+            border: 1px solid var(--jade-border);
+        }
+
+        /* =====================================================================
+           BARRE DE DATE
+           ===================================================================== */
+        .date-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FBF7EE 100%);
+            border: 1px solid var(--gold-border);
+        }
+
+        .date-display-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .date-full-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: capitalize;
+        }
+
+        .date-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            font-size: 16px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:active {
+            background: var(--bg-subtle);
+        }
+
+        .date-input {
+            height: 44px;
+            padding: 0 12px;
+            border-radius: 11px;
+            border: 1.5px solid var(--gold);
+            background: var(--bg-card);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .btn-today {
+            height: 44px;
+            padding: 0 16px;
+            border-radius: 11px;
+            background: var(--gold);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .btn-today:active {
+            background: var(--gold-dark);
+        }
+
+        /* =====================================================================
+           SECTION 1 : COMPTEURS A, B, C & CASE CENTRE / DOJO
+           ===================================================================== */
+        .counters-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .counters-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 16px;
+            }
+        }
+
+        .counter-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .counter-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .counter-letter {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .counter-label {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .counter-stepper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-btn {
+            width: 50px;
+            height: 50px;
+            min-width: 48px;
+            min-height: 48px;
+            border-radius: 13px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .step-btn.plus {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #FFFFFF;
+        }
+
+        .step-btn:active {
+            transform: scale(0.95);
+        }
+
+        .step-value {
+            min-width: 44px;
+            text-align: center;
+            font-size: 2.25rem;
+            line-height: 1;
+            font-weight: 800;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dojo-banner {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background: var(--gold-bg);
+            border: 1.5px solid var(--gold-border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .dojo-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            accent-color: var(--gold);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .dojo-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .dojo-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           GRILLE 2 COLONNES : ACTIVITÉS & CHALLENGES
+           ===================================================================== */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        @media (min-width: 960px) {
+            .two-col-grid {
+                grid-template-columns: 1fr 1.15fr;
+            }
+        }
+
+        .activity-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 540px) {
+            .activity-list {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .check-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-light);
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .check-card.checked {
+            background: var(--jade-bg);
+            border-color: var(--jade-border);
+        }
+
+        .check-card-code {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gold);
+            margin-right: 4px;
+        }
+
+        .check-card-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* =====================================================================
+           SECTION 3 : CHALLENGES & MENU DÉROULANT KAMI KUMITE
+           ===================================================================== */
+        .challenge-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .challenge-item {
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-light);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .challenge-item.checked {
+            background: var(--jade-bg);
+            border-color: var(--jade-border);
+        }
+
+        .challenge-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .challenge-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .kamikumite-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-strong);
+        }
+
+        .kamikumite-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .kamikumite-hint {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gold-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .kamikumite-nav {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-mini {
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .btn-mini:active {
+            background: var(--bg-subtle);
+        }
+
+        .custom-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .dropdown-trigger {
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--gold);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(168, 126, 50, 0.08);
+        }
+
+        .dropdown-trigger-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-main);
+            font-weight: 500;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .dropdown-arrow {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--gold);
+            padding-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .dropdown-menu {
+            margin-top: 6px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--gold);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            max-height: 360px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dropdown-option {
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-main);
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .dropdown-option:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-option.selected {
+            background: var(--gold-bg);
+            font-weight: 700;
+            border-left: 4px solid var(--gold);
+        }
+
+        /* =====================================================================
+           SECTION 4 : PLANCHE ANATOMIQUE & INDEX DES 27 POINTS
+           ===================================================================== */
+        .anatomy-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .zoom-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .zoom-btn {
+            padding: 8px 14px;
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .zoom-btn.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #FFFFFF;
+        }
+
+        .btn-outline-sm {
+            padding: 8px 14px;
+            border-radius: 9px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .anatomy-status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 11px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .anatomy-canvas-wrap {
+            width: 100%;
+            background: #FCFBF8;
+            border: 1.5px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        #okiyome-anatomy-svg {
+            width: 100%;
+            height: auto;
+            max-height: 700px;
+            display: block;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .body-silhouette {
+            fill: #EFE9DD;
+            stroke: #8A7F6D;
+            stroke-width: 2;
+            stroke-linejoin: round;
+        }
+
+        .body-detail {
+            fill: none;
+            stroke: #9D917E;
+            stroke-width: 1.4;
+            stroke-linecap: round;
+        }
+
+        .view-title-svg {
+            font-size: 15px;
+            font-weight: 800;
+            fill: #5C645E;
+            letter-spacing: 0.06em;
+        }
+
+        .okiyome-zone {
+            cursor: pointer;
+        }
+
+        .okiyome-zone .zone-shape {
+            fill: var(--crimson-fill);
+            stroke: var(--crimson);
+            stroke-width: 2;
+            transition: fill 0.15s ease, stroke-width 0.15s ease;
+        }
+
+        .okiyome-zone.active .zone-shape {
+            fill: rgba(200, 40, 40, 0.45);
+            stroke: #991B1B;
+            stroke-width: 3.2;
+        }
+
+        .okiyome-zone .zone-badge-bg {
+            fill: #FFFFFF;
+            stroke: var(--crimson);
+            stroke-width: 1.8;
+        }
+
+        .okiyome-zone.active .zone-badge-bg {
+            fill: var(--crimson);
+            stroke: #7F1D1D;
+        }
+
+        .okiyome-zone .zone-badge-txt {
+            font-size: 11px;
+            font-weight: 800;
+            fill: var(--crimson);
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+        }
+
+        .okiyome-zone.active .zone-badge-txt {
+            fill: #FFFFFF;
+        }
+
+        .points-chips-grid {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        @media (min-width: 640px) {
+            .points-chips-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .points-chips-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .point-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-light);
+            text-align: left;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .point-chip.active {
+            background: #FEF2F2;
+            border-color: #F87171;
+            color: #991B1B;
+            font-weight: 700;
+        }
+
+        .point-chip-num {
+            min-width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--crimson);
+            flex-shrink: 0;
+        }
+
+        .point-chip.active .point-chip-num {
+            background: var(--crimson);
+            border-color: var(--crimson);
+            color: #FFFFFF;
+        }
+
+        .notes-block {
+            margin-top: 16px;
+        }
+
+        .notes-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 92px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-strong);
+            background: var(--bg-subtle);
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: var(--bg-card);
+        }
+
+        /* =====================================================================
+           BARRE DE SAUVEGARDE
+           ===================================================================== */
+        .save-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--gold-bg);
+            border: 1.5px solid var(--gold-border);
+        }
+
+        .save-hint {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .btn-save {
+            padding: 13px 22px;
+            border-radius: 12px;
+            background: var(--gold);
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(168, 126, 50, 0.25);
+        }
+
+        .btn-save:active {
+            background: var(--gold-dark);
+            transform: scale(0.98);
+        }
+
+        /* =====================================================================
+           VUE BILAN & HISTORIQUE
+           ===================================================================== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .kpi-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--gold-dark);
+            margin-top: 4px;
+        }
+
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--text-soft);
+            margin-top: 2px;
+        }
+
+        .progress-row {
+            margin-bottom: 12px;
+        }
+
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gold);
+            border-radius: 999px;
+        }
+
+        .progress-fill.jade {
+            background: var(--jade);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 680px;
+        }
+
+        .history-table th {
+            text-align: left;
+            padding: 10px 12px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .history-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .history-row {
+            cursor: pointer;
+        }
+
+        .history-row:active,
+        .history-row:hover {
+            background: var(--gold-bg);
+        }
+
+        /* =====================================================================
+           TOAST DE CONFIRMATION
+           ===================================================================== */
+        .toast {
+            position: fixed;
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            right: max(18px, env(safe-area-inset-right, 18px));
+            z-index: 60;
+            background: var(--text-main);
+            color: #FFFFFF;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast-check {
+            color: #4ADE80;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EN-TÊTE PRINCIPAL -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-emblem" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 100 100">
+                        <polygon points="50,6 90,75 10,75" fill="none" stroke="#9B7A2F" stroke-width="4.5" stroke-linejoin="round"/>
+                        <polygon points="50,94 90,25 10,25" fill="none" stroke="#9B7A2F" stroke-width="4.5" stroke-linejoin="round"/>
+                        <circle cx="50" cy="50" r="24" fill="#FFFFFF" stroke="#9B7A2F" stroke-width="2.5"/>
+                        <line x1="50" y1="30" x2="50" y2="70" stroke="#9B7A2F" stroke-width="4"/>
+                        <line x1="30" y1="50" x2="70" y2="50" stroke="#9B7A2F" stroke-width="4"/>
+                        <line x1="36" y1="36" x2="64" y2="64" stroke="#9B7A2F" stroke-width="2"/>
+                        <line x1="64" y1="36" x2="36" y2="64" stroke="#9B7A2F" stroke-width="2"/>
+                        <circle cx="50" cy="50" r="8" fill="#9B7A2F"/>
+                        <circle cx="50" cy="30" r="3.5" fill="#9B7A2F"/>
+                        <circle cx="50" cy="70" r="3.5" fill="#9B7A2F"/>
+                        <circle cx="30" cy="50" r="3.5" fill="#9B7A2F"/>
+                        <circle cx="70" cy="50" r="3.5" fill="#9B7A2F"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Suivi de la Pratique</h1>
+                    <p class="brand-subtitle">Okiyome • Activités • Challenges Quotidiens</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" aria-label="Navigation principale">
+                <button type="button" id="tab-journal" class="nav-tab active" data-action="switch-view" data-view="journal">Journal du jour</button>
+                <button type="button" id="tab-stats" class="nav-tab" data-action="switch-view" data-view="stats">Bilan & Historique</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENEUR PRINCIPAL -->
+    <main class="main-container">
+
+        <!-- VUE 1 : JOURNAL DU JOUR -->
+        <section id="view-journal" class="stack-lg">
+
+            <!-- BARRE DE SÉLECTION DE DATE -->
+            <div class="card date-bar">
+                <div class="date-display-group">
+                    <span class="section-kicker">Date de la pratique</span>
+                    <div id="display-full-date" class="date-full-text">Chargement...</div>
+                </div>
+                <div class="date-controls">
+                    <button type="button" class="btn-icon" data-action="change-date" data-delta="-1" title="Jour précédent" aria-label="Jour précédent">◀</button>
+                    <input type="date" id="date-picker" class="date-input" aria-label="Choisir une date">
+                    <button type="button" class="btn-icon" data-action="change-date" data-delta="1" title="Jour suivant" aria-label="Jour suivant">▶</button>
+                    <button type="button" class="btn-today" data-action="go-today">Aujourd'hui</button>
+                </div>
+            </div>
+
+            <!-- SECTION 1 : PRATIQUE DE OKIYOME -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">Section 1</span>
+                        <h2 class="card-title">Pratique de Okiyome</h2>
+                    </div>
+                    <span id="okiyome-total-badge" class="badge badge-gold">Total : 0 séance</span>
+                </div>
+
+                <div class="counters-grid">
+                    <!-- A. Transmission -->
+                    <div class="counter-box">
+                        <div class="counter-info">
+                            <span class="counter-letter">Point A</span>
+                            <span class="counter-label">Transmission</span>
+                        </div>
+                        <div class="counter-stepper">
+                            <button type="button" class="step-btn" data-action="step-counter" data-field="transmission" data-delta="-1" aria-label="Diminuer Transmission">−</button>
+                            <span id="val-transmission" class="step-value">0</span>
+                            <button type="button" class="step-btn plus" data-action="step-counter" data-field="transmission" data-delta="1" aria-label="Augmenter Transmission">+</button>
+                        </div>
+                    </div>
+
+                    <!-- B. Réception -->
+                    <div class="counter-box">
+                        <div class="counter-info">
+                            <span class="counter-letter">Point B</span>
+                            <span class="counter-label">Réception</span>
+                        </div>
+                        <div class="counter-stepper">
+                            <button type="button" class="step-btn" data-action="step-counter" data-field="reception" data-delta="-1" aria-label="Diminuer Réception">−</button>
+                            <span id="val-reception" class="step-value">0</span>
+                            <button type="button" class="step-btn plus" data-action="step-counter" data-field="reception" data-delta="1" aria-label="Augmenter Réception">+</button>
+                        </div>
+                    </div>
+
+                    <!-- C. Mi-kumite -->
+                    <div class="counter-box">
+                        <div class="counter-info">
+                            <span class="counter-letter">Point C</span>
+                            <span class="counter-label">Mi-kumite</span>
+                        </div>
+                        <div class="counter-stepper">
+                            <button type="button" class="step-btn" data-action="step-counter" data-field="mikumite" data-delta="-1" aria-label="Diminuer Mi-kumite">−</button>
+                            <span id="val-mikumite" class="step-value">0</span>
+                            <button type="button" class="step-btn plus" data-action="step-counter" data-field="mikumite" data-delta="1" aria-label="Augmenter Mi-kumite">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Checkbox pratique au centre / dojo -->
+                <label class="dojo-banner" for="chk-at-dojo">
+                    <div class="dojo-banner-left">
+                        <input type="checkbox" id="chk-at-dojo" class="custom-checkbox">
+                        <div>
+                            <div class="dojo-title">Centre / Dojo</div>
+                            <div class="dojo-sub">Cochez si votre pratique du jour a eu lieu au centre ou au dojo</div>
+                        </div>
+                    </div>
+                    <span id="badge-dojo-status" class="badge badge-gold">À domicile</span>
+                </label>
+            </div>
+
+            <!-- GRILLE SECTION 2 & SECTION 3 -->
+            <div class="two-col-grid">
+
+                <!-- SECTION 2 : ACTIVITÉS & CÉRÉMONIES -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">Section 2</span>
+                            <h2 class="card-title">Activités & Cérémonies</h2>
+                        </div>
+                        <span id="activities-count-badge" class="badge badge-jade">0 / 4</span>
+                    </div>
+
+                    <div class="activity-list">
+                        <label id="wrap-ceremony-japon" class="check-card" for="chk-ceremony-japon">
+                            <input type="checkbox" id="chk-ceremony-japon" class="custom-checkbox" data-activity="japon">
+                            <div>
+                                <span class="check-card-code">A.</span>
+                                <span class="check-card-text">Cérémonie Japon</span>
+                            </div>
+                        </label>
+
+                        <label id="wrap-ceremony-shidobu" class="check-card" for="chk-ceremony-shidobu">
+                            <input type="checkbox" id="chk-ceremony-shidobu" class="custom-checkbox" data-activity="shidobu">
+                            <div>
+                                <span class="check-card-code">B.</span>
+                                <span class="check-card-text">Shidobu</span>
+                            </div>
+                        </label>
+
+                        <label id="wrap-ceremony-paris" class="check-card" for="chk-ceremony-paris">
+                            <input type="checkbox" id="chk-ceremony-paris" class="custom-checkbox" data-activity="paris">
+                            <div>
+                                <span class="check-card-code">C.</span>
+                                <span class="check-card-text">Paris</span>
+                            </div>
+                        </label>
+
+                        <label id="wrap-ceremony-lieusaint" class="check-card" for="chk-ceremony-lieusaint">
+                            <input type="checkbox" id="chk-ceremony-lieusaint" class="custom-checkbox" data-activity="lieusaint">
+                            <div>
+                                <span class="check-card-code">D.</span>
+                                <span class="check-card-text">Lieusaint</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION 3 : CHALLENGES QUOTIDIENS -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">Section 3</span>
+                            <h2 class="card-title">Challenges Quotidiens</h2>
+                        </div>
+                        <span id="challenges-count-badge" class="badge badge-gold">0 / 3 validés</span>
+                    </div>
+
+                    <div class="challenge-list">
+                        <!-- Challenge A -->
+                        <div id="wrap-challenge-amatsu" class="challenge-item">
+                            <label class="challenge-row" for="chk-challenge-amatsu">
+                                <input type="checkbox" id="chk-challenge-amatsu" class="custom-checkbox" data-challenge="amatsu">
+                                <span class="challenge-label"><span class="check-card-code">A.</span> Amatsu Norigoto</span>
+                            </label>
+                        </div>
+
+                        <!-- Challenge B -->
+                        <div id="wrap-challenge-teachings" class="challenge-item">
+                            <label class="challenge-row" for="chk-challenge-teachings">
+                                <input type="checkbox" id="chk-challenge-teachings" class="custom-checkbox" data-challenge="teachings">
+                                <span class="challenge-label"><span class="check-card-code">B.</span> Lecture des enseignements</span>
+                            </label>
+                        </div>
+
+                        <!-- Challenge C -->
+                        <div id="wrap-challenge-kamikumite" class="challenge-item">
+                            <label class="challenge-row" for="chk-challenge-kamikumite">
+                                <input type="checkbox" id="chk-challenge-kamikumite" class="custom-checkbox" data-challenge="kamikumite">
+                                <span class="challenge-label"><span class="check-card-code">C.</span> Application profonde de l'état d'esprit (Kami Kumite)</span>
+                            </label>
+
+                            <div class="kamikumite-box">
+                                <div class="kamikumite-toolbar">
+                                    <span class="kamikumite-hint">Les 8 points (I à VIII) :</span>
+                                    <div class="kamikumite-nav">
+                                        <button type="button" class="btn-mini" data-action="step-kami" data-delta="-1">◀ Point précédent</button>
+                                        <button type="button" class="btn-mini" data-action="step-kami" data-delta="1">Point suivant ▶</button>
+                                    </div>
+                                </div>
+
+                                <div class="custom-dropdown" id="kamikumite-dropdown">
+                                    <button type="button" class="dropdown-trigger" data-action="toggle-kami-dropdown" aria-expanded="false" id="kamikumite-trigger">
+                                        <span id="kamikumite-selected-text" class="dropdown-trigger-text">— Sélectionner l'un des 8 points de l'état d'esprit profond du Kami Kumite —</span>
+                                        <span class="dropdown-arrow">▼</span>
+                                    </button>
+                                    <div id="kamikumite-menu" class="dropdown-menu hidden" role="listbox"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4 : PLANCHE ANATOMIQUE OKIYOME (27 POINTS) -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">Section 4</span>
+                        <h2 class="card-title">Points de Okiyome (27 points)</h2>
+                    </div>
+                    <span id="okiyome-points-badge" class="badge badge-gold">0 point sélectionné</span>
+                </div>
+
+                <!-- Barre d'outils de zoom & réinitialisation -->
+                <div class="anatomy-toolbar">
+                    <div class="zoom-tabs">
+                        <button type="button" id="zoom-btn-all" class="zoom-btn active" data-action="set-zoom" data-zoom="all">Vue complète</button>
+                        <button type="button" id="zoom-btn-front" class="zoom-btn" data-action="set-zoom" data-zoom="front">Face</button>
+                        <button type="button" id="zoom-btn-back" class="zoom-btn" data-action="set-zoom" data-zoom="back">Dos</button>
+                        <button type="button" id="zoom-btn-head" class="zoom-btn" data-action="set-zoom" data-zoom="head">Tête / Cou</button>
+                    </div>
+                    <button type="button" class="btn-outline-sm" data-action="clear-points">Tout effacer</button>
+                </div>
+
+                <!-- Barre d'état de sélection -->
+                <div class="anatomy-status-bar">
+                    <span id="anatomy-hover-info">Touchez ou cliquez sur un ou plusieurs points de la planche ci-dessous :</span>
+                    <strong id="selected-points-summary" style="color: var(--crimson);">Aucun point</strong>
+                </div>
+
+                <!-- Schéma anatomique SVG complet -->
+                <div class="anatomy-canvas-wrap">
+                    <svg id="okiyome-anatomy-svg" viewBox="0 0 1120 660" role="img" aria-label="Planche anatomique interactive des 27 points de Okiyome">
+                        <!-- ===================== VUE DE FACE ===================== -->
+                        <g id="group-front">
+                            <text x="210" y="28" text-anchor="middle" class="view-title-svg">FACE</text>
+                            <path class="body-silhouette" d="M210,48 C232,48 246,64 246,88 C246,108 235,125 224,130 L224,148 L278,168 C295,175 304,192 308,220 L328,342 C330,356 320,364 310,360 L292,245 L278,245 L274,315 C284,348 286,385 280,435 L266,585 L278,615 C280,624 268,630 252,628 L234,622 L236,585 L224,435 L210,365 L196,435 L184,585 L186,622 L168,628 C152,630 140,624 142,615 L154,585 L140,435 C134,385 136,348 146,315 L142,245 L128,245 L110,360 C100,364 90,356 92,342 L112,220 C116,192 125,175 142,168 L196,148 L196,130 C185,125 174,108 174,88 C174,64 188,48 210,48 Z" />
+                            <path class="body-detail" d="M192,86 Q200,82 206,86 M214,86 Q220,82 228,86 M210,88 L208,103 L213,103 M201,114 Q210,119 219,114" />
+                            <path class="body-detail" d="M168,162 Q210,174 252,162 M176,245 L244,245" />
+
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="8">
+                                <circle class="zone-shape" cx="210" cy="68" r="10"/>
+                                <circle class="zone-badge-bg" cx="210" cy="68" r="9"/>
+                                <text class="zone-badge-txt" x="210" y="68">8</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="9">
+                                <circle class="zone-shape" cx="198" cy="90" r="8"/>
+                                <circle class="zone-shape" cx="222" cy="90" r="8"/>
+                                <circle class="zone-badge-bg" cx="174" cy="90" r="9"/>
+                                <text class="zone-badge-txt" x="174" y="90">9</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="10">
+                                <ellipse class="zone-shape" cx="182" cy="155" rx="16" ry="7"/>
+                                <ellipse class="zone-shape" cx="238" cy="155" rx="16" ry="7"/>
+                                <circle class="zone-badge-bg" cx="152" cy="152" r="9.5"/>
+                                <text class="zone-badge-txt" x="152" y="152">10</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="11">
+                                <ellipse class="zone-shape" cx="176" cy="205" rx="18" ry="15"/>
+                                <ellipse class="zone-shape" cx="244" cy="205" rx="18" ry="15"/>
+                                <circle class="zone-badge-bg" cx="144" cy="205" r="9.5"/>
+                                <text class="zone-badge-txt" x="144" y="205">11</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="16">
+                                <polygon class="zone-shape" points="210,224 196,246 224,246"/>
+                                <circle class="zone-badge-bg" cx="242" cy="234" r="9.5"/>
+                                <text class="zone-badge-txt" x="242" y="234">16</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="12">
+                                <circle class="zone-shape" cx="210" cy="260" r="11"/>
+                                <circle class="zone-badge-bg" cx="236" cy="260" r="9.5"/>
+                                <text class="zone-badge-txt" x="236" y="260">12</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="14">
+                                <circle class="zone-shape" cx="192" cy="274" r="9"/>
+                                <circle class="zone-badge-bg" cx="164" cy="272" r="9.5"/>
+                                <text class="zone-badge-txt" x="164" y="272">14</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="15">
+                                <ellipse class="zone-shape" cx="156" cy="292" rx="8" ry="14"/>
+                                <ellipse class="zone-shape" cx="264" cy="292" rx="8" ry="14"/>
+                                <circle class="zone-badge-bg" cx="132" cy="292" r="9.5"/>
+                                <text class="zone-badge-txt" x="132" y="292">15</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="13">
+                                <circle class="zone-shape" cx="210" cy="298" r="10"/>
+                                <circle class="zone-badge-bg" cx="236" cy="298" r="9.5"/>
+                                <text class="zone-badge-txt" x="236" y="298">13</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="17">
+                                <path class="zone-shape" d="M182,295 L196,352 L203,352 L190,295 Z"/>
+                                <path class="zone-shape" d="M238,295 L224,352 L217,352 L230,295 Z"/>
+                                <circle class="zone-badge-bg" cx="256" cy="322" r="9.5"/>
+                                <text class="zone-badge-txt" x="256" y="322">17</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="19">
+                                <path class="zone-shape" d="M156,332 L188,366 L181,372 L149,338 Z"/>
+                                <path class="zone-shape" d="M264,332 L232,366 L239,372 L271,338 Z"/>
+                                <circle class="zone-badge-bg" cx="136" cy="355" r="9.5"/>
+                                <text class="zone-badge-txt" x="136" y="355">19</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="18">
+                                <ellipse class="zone-shape" cx="210" cy="364" rx="15" ry="10"/>
+                                <circle class="zone-badge-bg" cx="210" cy="388" r="9.5"/>
+                                <text class="zone-badge-txt" x="210" y="388">18</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="20">
+                                <rect class="zone-shape" x="184" y="405" width="14" height="58" rx="7"/>
+                                <rect class="zone-shape" x="222" y="405" width="14" height="58" rx="7"/>
+                                <circle class="zone-badge-bg" cx="162" cy="434" r="9.5"/>
+                                <text class="zone-badge-txt" x="162" y="434">20</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="21">
+                                <circle class="zone-shape" cx="174" cy="585" r="10"/>
+                                <circle class="zone-shape" cx="246" cy="585" r="10"/>
+                                <circle class="zone-badge-bg" cx="146" cy="585" r="9.5"/>
+                                <text class="zone-badge-txt" x="146" y="585">21</text>
+                            </g>
+                        </g>
+
+                        <!-- ===================== VUE DE DOS ===================== -->
+                        <g id="group-back">
+                            <text x="580" y="28" text-anchor="middle" class="view-title-svg">DOS</text>
+                            <path class="body-silhouette" d="M580,48 C604,48 618,64 618,88 C618,108 607,125 596,130 L596,148 L652,168 C670,175 679,192 683,220 L703,342 C705,356 695,364 685,360 L667,245 L652,245 L648,315 C659,350 662,388 654,435 L638,585 L650,615 C652,624 640,630 624,628 L606,622 L608,585 L595,435 L580,378 L565,435 L552,585 L554,622 L536,628 C520,630 508,624 510,615 L522,585 L506,435 C498,388 501,350 512,315 L508,245 L493,245 L475,360 C465,364 455,356 457,342 L477,220 C481,192 490,175 508,168 L564,148 L564,130 C553,125 542,108 542,88 C542,64 556,48 580,48 Z" />
+                            <path class="body-detail" d="M580,145 L580,365 M522,368 Q550,384 580,372 Q610,384 638,368" />
+
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="7">
+                                <circle class="zone-shape" cx="567" cy="106" r="8"/>
+                                <circle class="zone-shape" cx="593" cy="106" r="8"/>
+                                <circle class="zone-shape" cx="562" cy="120" r="7"/>
+                                <circle class="zone-shape" cx="598" cy="120" r="7"/>
+                                <circle class="zone-badge-bg" cx="634" cy="108" r="9"/>
+                                <text class="zone-badge-txt" x="634" y="108">7</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="6">
+                                <rect class="zone-shape" x="568" y="130" width="9" height="26" rx="4"/>
+                                <rect class="zone-shape" x="583" y="130" width="9" height="26" rx="4"/>
+                                <circle class="zone-badge-bg" cx="624" cy="142" r="9"/>
+                                <text class="zone-badge-txt" x="624" y="142">6</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="5">
+                                <path class="zone-shape" d="M518,168 L554,156 L558,167 L522,179 Z"/>
+                                <path class="zone-shape" d="M642,168 L606,156 L602,167 L638,179 Z"/>
+                                <circle class="zone-badge-bg" cx="668" cy="166" r="9"/>
+                                <text class="zone-badge-txt" x="668" y="166">5</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="4">
+                                <path class="zone-shape" d="M554,186 Q564,212 552,238 L540,234 Q550,212 542,188 Z"/>
+                                <path class="zone-shape" d="M606,186 Q596,212 608,238 L620,234 Q610,212 618,188 Z"/>
+                                <circle class="zone-badge-bg" cx="652" cy="212" r="9"/>
+                                <text class="zone-badge-txt" x="652" y="212">4</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="3">
+                                <ellipse class="zone-shape" cx="556" cy="248" rx="11" ry="13"/>
+                                <circle class="zone-badge-bg" cx="526" cy="248" r="9"/>
+                                <text class="zone-badge-txt" x="526" y="248">3</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="2">
+                                <circle class="zone-shape" cx="562" cy="272" r="10"/>
+                                <circle class="zone-shape" cx="598" cy="272" r="10"/>
+                                <circle class="zone-badge-bg" cx="632" cy="272" r="9"/>
+                                <text class="zone-badge-txt" x="632" y="272">2</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="1">
+                                <path class="zone-shape" d="M532,292 Q580,282 628,292 L642,334 Q580,356 518,334 Z"/>
+                                <circle class="zone-badge-bg" cx="580" cy="316" r="11"/>
+                                <text class="zone-badge-txt" x="580" y="316">1</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="26">
+                                <circle class="zone-shape" cx="580" cy="376" r="10"/>
+                                <circle class="zone-badge-bg" cx="614" cy="382" r="9.5"/>
+                                <text class="zone-badge-txt" x="614" y="382">26</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="22">
+                                <ellipse class="zone-shape" cx="548" cy="495" rx="14" ry="8"/>
+                                <ellipse class="zone-shape" cx="612" cy="495" rx="14" ry="8"/>
+                                <circle class="zone-badge-bg" cx="516" cy="495" r="9.5"/>
+                                <text class="zone-badge-txt" x="516" y="495">22</text>
+                            </g>
+                        </g>
+
+                        <!-- ===================== PROFIL TÊTE & COU ===================== -->
+                        <g id="group-head">
+                            <text x="920" y="28" text-anchor="middle" class="view-title-svg">PROFIL TÊTE &amp; COU</text>
+                            <path class="body-silhouette" d="M925,75 C985,75 1025,120 1022,185 C1020,230 1002,265 985,295 L995,380 L885,380 L895,325 C865,325 848,318 845,296 L842,276 L836,268 L845,256 L832,242 L850,210 C848,180 855,148 866,126 C878,96 898,75 925,75 Z" />
+                            <path class="body-detail" d="M856,192 Q868,188 876,195 M952,190 C968,186 976,204 972,226 C968,244 956,250 948,242 M868,288 Q905,294 934,274" />
+
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="24">
+                                <circle class="zone-shape" cx="904" cy="182" r="14"/>
+                                <circle class="zone-badge-bg" cx="876" cy="162" r="10.5"/>
+                                <text class="zone-badge-txt" x="876" y="162">24</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="27">
+                                <circle class="zone-shape" cx="954" cy="256" r="12"/>
+                                <circle class="zone-badge-bg" cx="990" cy="256" r="10.5"/>
+                                <text class="zone-badge-txt" x="990" y="256">27</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="25">
+                                <circle class="zone-shape" cx="908" cy="296" r="13"/>
+                                <circle class="zone-badge-bg" cx="872" cy="312" r="10.5"/>
+                                <text class="zone-badge-txt" x="872" y="312">25</text>
+                            </g>
+                            <g class="okiyome-zone" data-action="toggle-point" data-point="23">
+                                <path class="zone-shape" d="M944,276 L962,272 L978,358 L960,362 Z"/>
+                                <circle class="zone-badge-bg" cx="1002" cy="322" r="10.5"/>
+                                <text class="zone-badge-txt" x="1002" y="322">23</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Index interactif des 27 points -->
+                <div id="okiyome-points-chips" class="points-chips-grid"></div>
+
+                <!-- Notes personnelles -->
+                <div class="notes-block">
+                    <label for="okiyome-notes" class="notes-label">Notes personnelles du jour :</label>
+                    <textarea id="okiyome-notes" class="notes-textarea" placeholder="Notez ici vos ressentis, points supplémentaires ou remarques de la journée..."></textarea>
+                </div>
+            </div>
+
+            <!-- BARRE DE SAUVEGARDE -->
+            <div class="card save-bar">
+                <p id="save-status-hint" class="save-hint">Sauvegarde automatique locale active sur cet appareil.</p>
+                <button type="button" class="btn-save" data-action="save-day">
+                    <span>Sauvegarder la journée</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- VUE 2 : BILAN & HISTORIQUE -->
+        <section id="view-stats" class="stack-lg hidden">
+            <div class="card date-bar">
+                <div>
+                    <span class="section-kicker">Synthèse</span>
+                    <h2 class="date-full-text">Bilan & Historique</h2>
+                </div>
+                <div>
+                    <select id="stats-month-filter" class="date-input" aria-label="Filtrer par mois">
+                        <option value="ALL">Toutes les périodes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="stats-kpi-cards" class="kpi-grid"></div>
+
+            <div class="two-col-grid">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 14px;">Répartition des Activités & Cérémonies</h3>
+                    <div id="stats-activities-bars"></div>
+                </div>
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 14px;">Assiduité aux 3 Challenges Quotidiens</h3>
+                    <div id="stats-challenges-bars"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom: 12px;">Historique des journées (touchez une ligne pour l'ouvrir)</h3>
+                <div class="table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>A. Trans.</th>
+                                <th>B. Récep.</th>
+                                <th>C. Mi-kum.</th>
+                                <th>Dojo</th>
+                                <th>Activités</th>
+                                <th>Challenges</th>
+                                <th>Points Okiyome</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        "use strict";
+
+        /* =====================================================================
+           DONNÉES DE RÉFÉRENCE (8 POINTS KAMI KUMITE & 27 POINTS OKIYOME)
+           ===================================================================== */
+        const KAMIKUMITE_THEMES = [
+            "I. Du matin au soir, remerciez Dieu Su absolument pour tout.",
+            "II. Approfondissez et apprenez par l'expérience l'art de Mahikari et les principes divins, avec un état d'esprit d'ouverture à l'égard de la volonté divine. Soyez des personnes qui font connaître activement la Lumière et les enseignements de Dieu.",
+            "III. Plus vous mûrissez spirituellement, plus vous pratiquez l'humilité du cœur. Ainsi, en éliminant les attitudes arrogantes et tout désir de vouloir paraître, vous serez capables de garder le sourire à tout moment. L'harmonie régnera alors dans votre famille et avec les autres.",
+            "IV. Lorsque l'amont d'un fleuve est purifié, son aval l'est aussi naturellement. Devant les enfants de Dieu qui s'efforcent de se purifier, de s'élever spirituellement et d'abandonner toute attitude d'égocentrisme en vue de réaliser leur renaissance spirituelle, s'ouvre le chemin issu de la Loi merveilleuse et mystérieuse de Dieu, le raccourci leur permettant d'atteindre l'état de non-maladie, d'harmonie et un cadre de vie stable matériellement.",
+            "V. Faites preuve d'amour attentionné et de véritable sincérité dans vos paroles et votre comportement. Sans jamais oublier l'importance d'œuvrer pour le salut des autres, et en manifestant concrètement l'amour altruiste à travers vos actes, pratiquez toujours avec sérieux l'art de Mahikari.",
+            "VI. Réalisez l'unité avec Dieu et avec les maîtres Yo afin que la puissance de Dieu Su soit donnée à toute l'humanité et que les enseignements qui aideront toutes les religions à faire retour à leur origine commune se répandent. Soyez des kamikumite qui travaillent à l'accomplissement du grand Programme de Dieu Su sur la terre. Vous lever spontanément afin d'être utiles à Dieu constitue la pratique spirituelle qui vous permet d'être purifiés.",
+            "VII. Voici le moment de la grande reconstruction du monde ! Unissez-vous solidement dans l'harmonie par l'amour en vous consolidant autour du centre dans vos cœurs et en respectant l'ordre juste. Faites retentir les cloches qui annoncent la civilisation de la Lumière basée sur les principes divins ! C'est l'aube de la civilisation spirituelle, la civilisation du croisement, l'aurore du monde des nouveaux et véritables siècles sacrés !",
+            "VIII. Accomplissez trois missions en vue de l'expansion de la grande œuvre divine sur la terre : - Servir en tant que transfuseur spirituel pour les âmes de tous les êtres humains, recouvertes d'impuretés, et dont l'énergie spirituelle s'est fanée. - Servir en tant qu'altruiste pour purifier les âmes de tous les êtres humains et éliminer leurs vibrations spirituelles nocives. - Dévier, comme le ferait une planche, le courant impétueux qui a entraîné l'humanité vers des semblants de vérité et un mode de vie qui s'oppose aux principes divins."
+        ];
+
+        const OKIYOME_POINTS_LIST = [
+            { id: 1, label: "1. Région postérieure des reins (région la plus importante)" },
+            { id: 2, label: "2. Région postérieure de l'estomac et du pancréas" },
+            { id: 3, label: "3. Région postérieure du cœur" },
+            { id: 4, label: "4. Face interne de l'omoplate" },
+            { id: 5, label: "5. Région de l'épaule" },
+            { id: 6, label: "6. Région des vertèbres cervicales" },
+            { id: 7, label: "7. Région occipitale (côtés gauche et droit du bulbe rachidien)" },
+            { id: 8, label: "8. Milieu du front" },
+            { id: 9, label: "9. Coin de l'œil du côté nasal" },
+            { id: 10, label: "10. Derrière la clavicule" },
+            { id: 11, label: "11. Région des seins" },
+            { id: 12, label: "12. Région de l'estomac / plexus" },
+            { id: 13, label: "13. Nombril" },
+            { id: 14, label: "14. Pylore (sortie de l'estomac)" },
+            { id: 15, label: "15. Flancs / Côtes inférieures" },
+            { id: 16, label: "16. Cardia (entrée de l'estomac)" },
+            { id: 17, label: "17. Uretères" },
+            { id: 18, label: "18. Vessie" },
+            { id: 19, label: "19. Aine" },
+            { id: 20, label: "20. Face interne des cuisses" },
+            { id: 21, label: "21. Chevilles / Malléoles" },
+            { id: 22, label: "22. (3 à 6 cm) au-dessous de la pliure du genou" },
+            { id: 23, label: "23. Région sous l'oreille, de chaque côté du cou" },
+            { id: 24, label: "24. Tempe" },
+            { id: 25, label: "25. Région interne du maxillaire inférieur" },
+            { id: 26, label: "26. Région de l'anus" },
+            { id: 27, label: "27. Sous le lobe de l'oreille" }
+        ];
+
+        const STORAGE_KEY = "suivi_pratique_okiyome_v3";
+        let practiceStore = {};
+        let currentDateStr = "";
+        let isKamiDropdownOpen = false;
+        let toastTimer = null;
+
+        /* =====================================================================
+           UTILITAIRES DATE & STOCKAGE SÉCURISÉ
+           ===================================================================== */
+        function getTodayISO() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, "0");
+            const dd = String(now.getDate()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatFrenchDate(dateStr) {
+            if (!dateStr) return "";
+            const parts = dateStr.split("-").map(Number);
+            const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+            return dateObj.toLocaleDateString("fr-FR", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+        }
+
+        function getEmptyDayEntry() {
+            return {
+                transmission: 0,
+                reception: 0,
+                mikumite: 0,
+                atDojo: false,
+                activities: {
+                    japon: false,
+                    shidobu: false,
+                    paris: false,
+                    lieusaint: false
+                },
+                challenges: {
+                    amatsu: false,
+                    teachings: false,
+                    kamikumite: false
+                },
+                kamikumiteTheme: "",
+                okiyomePoints: [],
+                notes: ""
+            };
+        }
+
+        function loadPracticeStore() {
+            let loaded = null;
+            try {
+                if (window.localStorage) {
+                    const raw = window.localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === "object") {
+                            loaded = parsed;
+                        }
+                    }
+                }
+            } catch (e) {
+                loaded = null;
+            }
+            practiceStore = loaded || {};
+        }
+
+        function savePracticeStore(silent) {
+            let saved = false;
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(practiceStore));
+                    saved = true;
+                }
+            } catch (e) {
+                saved = false;
+            }
+
+            if (!silent) {
+                const hintEl = document.getElementById("save-status-hint");
+                if (hintEl) {
+                    hintEl.textContent = saved
+                        ? `Enregistré localement le ${formatFrenchDate(currentDateStr)}.`
+                        : `Modifications conservées pour cette session (stockage local restreint par le navigateur).`;
+                }
+            }
+        }
+
+        function ensureDayRecord(dateStr) {
+            if (!practiceStore[dateStr] || typeof practiceStore[dateStr] !== "object") {
+                practiceStore[dateStr] = getEmptyDayEntry();
+            }
+            const d = practiceStore[dateStr];
+            if (!d.activities || typeof d.activities !== "object") {
+                d.activities = { japon: false, shidobu: false, paris: false, lieusaint: false };
+            }
+            if (!d.challenges || typeof d.challenges !== "object") {
+                d.challenges = { amatsu: false, teachings: false, kamikumite: false };
+            }
+            if (!Array.isArray(d.okiyomePoints)) {
+                d.okiyomePoints = [];
+            }
+            return d;
+        }
+
+        function hasAnyData(entry) {
+            if (!entry) return false;
+            return (
+                (Number(entry.transmission) || 0) > 0 ||
+                (Number(entry.reception) || 0) > 0 ||
+                (Number(entry.mikumite) || 0) > 0 ||
+                Boolean(entry.atDojo) ||
+                Object.values(entry.activities || {}).some(Boolean) ||
+                Object.values(entry.challenges || {}).some(Boolean) ||
+                Boolean(entry.kamikumiteTheme) ||
+                (Array.isArray(entry.okiyomePoints) && entry.okiyomePoints.length > 0) ||
+                Boolean(entry.notes && entry.notes.trim() !== "")
+            );
+        }
+
+        function showToast(msg) {
+            const existing = document.getElementById("app-toast");
+            if (existing && existing.parentNode) {
+                existing.parentNode.removeChild(existing);
+            }
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+            }
+            const el = document.createElement("div");
+            el.id = "app-toast";
+            el.className = "toast";
+            el.innerHTML = `<span class="toast-check">✓</span><span>${msg}</span>`;
+            document.body.appendChild(el);
+            toastTimer = setTimeout(() => {
+                if (el && el.parentNode) {
+                    el.parentNode.removeChild(el);
+                }
+            }, 2200);
+        }
+
+        /* =====================================================================
+           RENDU STATIQUE INITIAL
+           ===================================================================== */
+        function initStaticUI() {
+            const menu = document.getElementById("kamikumite-menu");
+            menu.innerHTML = KAMIKUMITE_THEMES.map((theme, idx) =>
+                `<button type="button" class="dropdown-option" data-action="select-kami" data-index="${idx}">${theme}</button>`
+            ).join("");
+
+            const chipsGrid = document.getElementById("okiyome-points-chips");
+            chipsGrid.innerHTML = OKIYOME_POINTS_LIST.map((pt) =>
+                `<button type="button" class="point-chip" data-action="toggle-point" data-point="${pt.id}" data-chip-id="${pt.id}">
+                    <span class="point-chip-num">${pt.id}</span>
+                    <span>${pt.label.replace(/^\d+\.\s*/, "")}</span>
+                </button>`
+            ).join("");
+        }
+
+        /* =====================================================================
+           RENDU DU JOURNAL DU JOUR
+           ===================================================================== */
+        function renderDateToUI(dateStr) {
+            currentDateStr = dateStr;
+            const entry = ensureDayRecord(dateStr);
+
+            document.getElementById("date-picker").value = dateStr;
+            document.getElementById("display-full-date").textContent = formatFrenchDate(dateStr);
+
+            // Section 1 : Compteurs
+            const t = Number(entry.transmission) || 0;
+            const r = Number(entry.reception) || 0;
+            const m = Number(entry.mikumite) || 0;
+            document.getElementById("val-transmission").textContent = String(t);
+            document.getElementById("val-reception").textContent = String(r);
+            document.getElementById("val-mikumite").textContent = String(m);
+
+            const total = t + r + m;
+            document.getElementById("okiyome-total-badge").textContent = `Total : ${total} séance${total > 1 ? "s" : ""}`;
+
+            // Section 1 : Dojo
+            document.getElementById("chk-at-dojo").checked = Boolean(entry.atDojo);
+            const dojoBadge = document.getElementById("badge-dojo-status");
+            if (entry.atDojo) {
+                dojoBadge.textContent = "Au Centre / Dojo";
+                dojoBadge.className = "badge badge-jade";
+            } else {
+                dojoBadge.textContent = "À domicile";
+                dojoBadge.className = "badge badge-gold";
+            }
+
+            // Section 2 : Activités
+            const acts = ["japon", "shidobu", "paris", "lieusaint"];
+            let actCount = 0;
+            acts.forEach((key) => {
+                const checked = Boolean(entry.activities[key]);
+                if (checked) actCount++;
+                document.getElementById(`chk-ceremony-${key}`).checked = checked;
+                document.getElementById(`wrap-ceremony-${key}`).classList.toggle("checked", checked);
+            });
+            document.getElementById("activities-count-badge").textContent = `${actCount} / 4`;
+
+            // Section 3 : Challenges
+            const chals = ["amatsu", "teachings", "kamikumite"];
+            let chalCount = 0;
+            chals.forEach((key) => {
+                const checked = Boolean(entry.challenges[key]);
+                if (checked) chalCount++;
+                document.getElementById(`chk-challenge-${key}`).checked = checked;
+                document.getElementById(`wrap-challenge-${key}`).classList.toggle("checked", checked);
+            });
+            document.getElementById("challenges-count-badge").textContent = `${chalCount} / 3 validés`;
+
+            // Thème Kami Kumite
+            const selectedTextEl = document.getElementById("kamikumite-selected-text");
+            selectedTextEl.textContent = entry.kamikumiteTheme || "— Sélectionner l'un des 8 points de l'état d'esprit profond du Kami Kumite —";
+
+            document.querySelectorAll(".dropdown-option").forEach((opt) => {
+                const idx = Number(opt.getAttribute("data-index"));
+                opt.classList.toggle("selected", KAMIKUMITE_THEMES[idx] === entry.kamikumiteTheme);
+            });
+
+            // Section 4 : Points de Okiyome
+            const selectedPts = entry.okiyomePoints || [];
+            document.getElementById("okiyome-points-badge").textContent = `${selectedPts.length} point${selectedPts.length > 1 ? "s" : ""} sélectionné${selectedPts.length > 1 ? "s" : ""}`;
+            document.getElementById("selected-points-summary").textContent = selectedPts.length > 0
+                ? "N° " + [...selectedPts].sort((a, b) => a - b).join(", ")
+                : "Aucun point";
+
+            document.querySelectorAll(".okiyome-zone").forEach((zone) => {
+                const ptId = Number(zone.getAttribute("data-point"));
+                zone.classList.toggle("active", selectedPts.includes(ptId));
+            });
+
+            document.querySelectorAll(".point-chip").forEach((chip) => {
+                const ptId = Number(chip.getAttribute("data-chip-id"));
+                chip.classList.toggle("active", selectedPts.includes(ptId));
+            });
+
+            // Notes
+            document.getElementById("okiyome-notes").value = entry.notes || "";
+        }
+
+        /* =====================================================================
+           ACTIONS MÉTIER
+           ===================================================================== */
+        function switchView(viewName) {
+            const isJournal = viewName === "journal";
+            document.getElementById("view-journal").classList.toggle("hidden", !isJournal);
+            document.getElementById("view-stats").classList.toggle("hidden", isJournal);
+            document.getElementById("tab-journal").classList.toggle("active", isJournal);
+            document.getElementById("tab-stats").classList.toggle("active", !isJournal);
+
+            if (!isJournal) {
+                populateMonthFilter();
+                renderStatsAndHistory();
+            }
+        }
+
+        function changeDateBy(deltaDays) {
+            const parts = currentDateStr.split("-").map(Number);
+            const dateObj = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+            const dd = String(dateObj.getDate()).padStart(2, "0");
+            renderDateToUI(`${yyyy}-${mm}-${dd}`);
+        }
+
+        function updateCounter(field, delta) {
+            const entry = ensureDayRecord(currentDateStr);
+            const next = Math.max(0, (Number(entry[field]) || 0) + Number(delta));
+            entry[field] = next;
+            savePracticeStore(false);
+            renderDateToUI(currentDateStr);
+        }
+
+        function setKamiDropdownOpen(open) {
+            isKamiDropdownOpen = Boolean(open);
+            document.getElementById("kamikumite-menu").classList.toggle("hidden", !isKamiDropdownOpen);
+            document.getElementById("kamikumite-trigger").setAttribute("aria-expanded", String(isKamiDropdownOpen));
+        }
+
+        function selectKamiTheme(index) {
+            const entry = ensureDayRecord(currentDateStr);
+            entry.kamikumiteTheme = KAMIKUMITE_THEMES[index] || "";
+            setKamiDropdownOpen(false);
+            savePracticeStore(false);
+            renderDateToUI(currentDateStr);
+        }
+
+        function stepKamiTheme(delta) {
+            const entry = ensureDayRecord(currentDateStr);
+            let idx = KAMIKUMITE_THEMES.indexOf(entry.kamikumiteTheme);
+            if (idx === -1) {
+                idx = delta > 0 ? 0 : KAMIKUMITE_THEMES.length - 1;
+            } else {
+                idx = (idx + delta + KAMIKUMITE_THEMES.length) % KAMIKUMITE_THEMES.length;
+            }
+            entry.kamikumiteTheme = KAMIKUMITE_THEMES[idx];
+            savePracticeStore(false);
+            renderDateToUI(currentDateStr);
+        }
+
+        function toggleOkiyomePoint(ptId) {
+            const entry = ensureDayRecord(currentDateStr);
+            const idx = entry.okiyomePoints.indexOf(ptId);
+            if (idx === -1) {
+                entry.okiyomePoints.push(ptId);
+            } else {
+                entry.okiyomePoints.splice(idx, 1);
+            }
+            const ptObj = OKIYOME_POINTS_LIST.find((p) => p.id === ptId);
+            if (ptObj) {
+                document.getElementById("anatomy-hover-info").textContent = ptObj.label;
+            }
+            savePracticeStore(false);
+            renderDateToUI(currentDateStr);
+        }
+
+        function setAnatomyZoom(mode) {
+            const svg = document.getElementById("okiyome-anatomy-svg");
+            ["all", "front", "back", "head"].forEach((m) => {
+                document.getElementById(`zoom-btn-${m}`).classList.toggle("active", m === mode);
+            });
+            if (mode === "front") {
+                svg.setAttribute("viewBox", "70 0 280 650");
+            } else if (mode === "back") {
+                svg.setAttribute("viewBox", "440 0 280 650");
+            } else if (mode === "head") {
+                svg.setAttribute("viewBox", "800 0 260 420");
+            } else {
+                svg.setAttribute("viewBox", "0 0 1120 660");
+            }
+        }
+
+        /* =====================================================================
+           BILAN & HISTORIQUE
+           ===================================================================== */
+        function populateMonthFilter() {
+            const select = document.getElementById("stats-month-filter");
+            const prev = select.value || "ALL";
+            const months = new Set();
+            Object.keys(practiceStore).forEach((dateStr) => {
+                if (hasAnyData(practiceStore[dateStr])) {
+                    months.add(dateStr.slice(0, 7));
+                }
+            });
+            const sortedMonths = Array.from(months).sort().reverse();
+            select.innerHTML = `<option value="ALL">Toutes les périodes</option>` +
+                sortedMonths.map((ym) => {
+                    const parts = ym.split("-").map(Number);
+                    const label = new Date(parts[0], parts[1] - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+                    return `<option value="${ym}">${label.charAt(0).toUpperCase() + label.slice(1)}</option>`;
+                }).join("");
+            if (sortedMonths.includes(prev)) {
+                select.value = prev;
+            }
+        }
+
+        function renderStatsAndHistory() {
+            const filter = document.getElementById("stats-month-filter").value;
+            const entries = Object.entries(practiceStore)
+                .filter(([dateStr, entry]) => hasAnyData(entry) && (filter === "ALL" || dateStr.startsWith(filter)))
+                .sort((a, b) => b[0].localeCompare(a[0]));
+
+            let totalTrans = 0;
+            let totalRecep = 0;
+            let totalMiku = 0;
+            let dojoDays = 0;
+            const actTotals = { japon: 0, shidobu: 0, paris: 0, lieusaint: 0 };
+            const chalTotals = { amatsu: 0, teachings: 0, kamikumite: 0 };
+
+            entries.forEach(([, e]) => {
+                totalTrans += Number(e.transmission) || 0;
+                totalRecep += Number(e.reception) || 0;
+                totalMiku += Number(e.mikumite) || 0;
+                if (e.atDojo) dojoDays++;
+                if (e.activities) {
+                    Object.keys(actTotals).forEach((k) => { if (e.activities[k]) actTotals[k]++; });
+                }
+                if (e.challenges) {
+                    Object.keys(chalTotals).forEach((k) => { if (e.challenges[k]) chalTotals[k]++; });
+                }
+            });
+
+            const daysCount = entries.length;
+            const totalSessions = totalTrans + totalRecep + totalMiku;
+
+            document.getElementById("stats-kpi-cards").innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-label">Jours enregistrés</div>
+                    <div class="kpi-val">${daysCount}</div>
+                    <div class="kpi-sub">${dojoDays} jour${dojoDays > 1 ? "s" : ""} au Centre / Dojo</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">A. Transmission</div>
+                    <div class="kpi-val">${totalTrans}</div>
+                    <div class="kpi-sub">Total Okiyome : ${totalSessions}</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">B. Réception</div>
+                    <div class="kpi-val">${totalRecep}</div>
+                    <div class="kpi-sub">Séances reçues</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">C. Mi-kumite</div>
+                    <div class="kpi-val">${totalMiku}</div>
+                    <div class="kpi-sub">Pratiques personnelles</div>
+                </div>
+            `;
+
+            const actLabels = [
+                { key: "japon", label: "A. Cérémonie Japon" },
+                { key: "shidobu", label: "B. Shidobu" },
+                { key: "paris", label: "C. Paris" },
+                { key: "lieusaint", label: "D. Lieusaint" }
+            ];
+            document.getElementById("stats-activities-bars").innerHTML = actLabels.map((item) => {
+                const val = actTotals[item.key];
+                const pct = daysCount > 0 ? Math.round((val / daysCount) * 100) : 0;
+                return `
+                    <div class="progress-row">
+                        <div class="progress-head"><span>${item.label}</span><span>${val} fois</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                    </div>
+                `;
+            }).join("");
+
+            const chalLabels = [
+                { key: "amatsu", label: "A. Amatsu Norigoto" },
+                { key: "teachings", label: "B. Lecture des enseignements" },
+                { key: "kamikumite", label: "C. État d'esprit (Kami Kumite)" }
+            ];
+            document.getElementById("stats-challenges-bars").innerHTML = chalLabels.map((item) => {
+                const val = chalTotals[item.key];
+                const pct = daysCount > 0 ? Math.round((val / daysCount) * 100) : 0;
+                return `
+                    <div class="progress-row">
+                        <div class="progress-head"><span>${item.label}</span><span>${val} / ${daysCount} j (${pct}%)</span></div>
+                        <div class="progress-track"><div class="progress-fill jade" style="width:${pct}%"></div></div>
+                    </div>
+                `;
+            }).join("");
+
+            const tbody = document.getElementById("history-table-body");
+            if (entries.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">Aucune journée enregistrée sur cette période.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = entries.map(([dateStr, e]) => {
+                const actNames = [];
+                if (e.activities && e.activities.japon) actNames.push("Japon");
+                if (e.activities && e.activities.shidobu) actNames.push("Shidobu");
+                if (e.activities && e.activities.paris) actNames.push("Paris");
+                if (e.activities && e.activities.lieusaint) actNames.push("Lieusaint");
+
+                const chalDone = e.challenges
+                    ? [e.challenges.amatsu, e.challenges.teachings, e.challenges.kamikumite].filter(Boolean).length
+                    : 0;
+                const ptsText = Array.isArray(e.okiyomePoints) && e.okiyomePoints.length > 0
+                    ? [...e.okiyomePoints].sort((a, b) => a - b).join(", ")
+                    : "—";
+
+                return `
+                    <tr class="history-row" data-action="open-date" data-date="${dateStr}">
+                        <td><strong>${formatFrenchDate(dateStr)}</strong></td>
+                        <td>${Number(e.transmission) || 0}</td>
+                        <td>${Number(e.reception) || 0}</td>
+                        <td>${Number(e.mikumite) || 0}</td>
+                        <td>${e.atDojo ? "Oui" : "Non"}</td>
+                        <td>${actNames.length ? actNames.join(", ") : "—"}</td>
+                        <td>${chalDone} / 3</td>
+                        <td>${ptsText}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        /* =====================================================================
+           DÉLÉGATION D'ÉVÉNEMENTS UNIQUE (COMPATIBLE SAFARI iOS & macOS)
+           ===================================================================== */
+        document.addEventListener("click", (event) => {
+            const target = event.target.closest("[data-action]");
+
+            // Fermeture du menu Kami Kumite si clic en dehors
+            const dd = document.getElementById("kamikumite-dropdown");
+            if (isKamiDropdownOpen && dd && !dd.contains(event.target)) {
+                setKamiDropdownOpen(false);
+            }
+
+            if (!target) return;
+            const action = target.getAttribute("data-action");
+
+            switch (action) {
+                case "switch-view":
+                    switchView(target.getAttribute("data-view"));
+                    break;
+                case "change-date":
+                    changeDateBy(Number(target.getAttribute("data-delta")));
+                    break;
+                case "go-today":
+                    renderDateToUI(getTodayISO());
+                    break;
+                case "step-counter":
+                    updateCounter(target.getAttribute("data-field"), Number(target.getAttribute("data-delta")));
+                    break;
+                case "toggle-kami-dropdown":
+                    setKamiDropdownOpen(!isKamiDropdownOpen);
+                    break;
+                case "select-kami":
+                    selectKamiTheme(Number(target.getAttribute("data-index")));
+                    break;
+                case "step-kami":
+                    stepKamiTheme(Number(target.getAttribute("data-delta")));
+                    break;
+                case "set-zoom":
+                    setAnatomyZoom(target.getAttribute("data-zoom"));
+                    break;
+                case "toggle-point":
+                    toggleOkiyomePoint(Number(target.getAttribute("data-point")));
+                    break;
+                case "clear-points": {
+                    const entry = ensureDayRecord(currentDateStr);
+                    entry.okiyomePoints = [];
+                    savePracticeStore(false);
+                    renderDateToUI(currentDateStr);
+                    showToast("Sélection des points réinitialisée");
+                    break;
+                }
+                case "save-day":
+                    ensureDayRecord(currentDateStr);
+                    savePracticeStore(false);
+                    showToast("Journée sauvegardée");
+                    break;
+                case "open-date": {
+                    const dateStr = target.getAttribute("data-date");
+                    if (dateStr) {
+                        renderDateToUI(dateStr);
+                        switchView("journal");
+                    }
+                    break;
+                }
+                default:
+                    break;
+            }
+        });
+
+        document.addEventListener("change", (event) => {
+            const el = event.target;
+            if (!el) return;
+
+            if (el.id === "date-picker" && el.value) {
+                renderDateToUI(el.value);
+                return;
+            }
+
+            if (el.id === "stats-month-filter") {
+                renderStatsAndHistory();
+                return;
+            }
+
+            if (el.id === "chk-at-dojo") {
+                const entry = ensureDayRecord(currentDateStr);
+                entry.atDojo = el.checked;
+                savePracticeStore(false);
+                renderDateToUI(currentDateStr);
+                return;
+            }
+
+            const actKey = el.getAttribute("data-activity");
+            if (actKey) {
+                const entry = ensureDayRecord(currentDateStr);
+                entry.activities[actKey] = el.checked;
+                savePracticeStore(false);
+                renderDateToUI(currentDateStr);
+                return;
+            }
+
+            const chalKey = el.getAttribute("data-challenge");
+            if (chalKey) {
+                const entry = ensureDayRecord(currentDateStr);
+                entry.challenges[chalKey] = el.checked;
+                savePracticeStore(false);
+                renderDateToUI(currentDateStr);
+            }
+        });
+
+        document.addEventListener("input", (event) => {
+            const el = event.target;
+            if (el && el.id === "okiyome-notes") {
+                const entry = ensureDayRecord(currentDateStr);
+                entry.notes = el.value;
+                savePracticeStore(false);
+            }
+        });
+
+        /* =====================================================================
+           DÉMARRAGE
+           ===================================================================== */
+        window.addEventListener("DOMContentLoaded", () => {
+            currentDateStr = getTodayISO();
+            loadPracticeStore();
+            initStaticUI();
+            renderDateToUI(currentDateStr);
+        });
+    </script>
+</body>
+</html>
